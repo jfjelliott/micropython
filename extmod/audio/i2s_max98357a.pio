@@ -1,0 +1,19 @@
+; i2s_max98357a.pio
+; 16-bit mono, MSB first
+; PINS:
+;  - pins[0] -> DIN (data)
+;  - sideset[1] -> BCLK
+;  - pin 1 -> LRC/WS
+
+.program i2s_mono
+.side_set 1       ; BCLK on sideset
+; LRC pin: set low for left (mono)
+; assume C code drives WS pin externally or sets low once
+
+pull block        ; load 32-bit FIFO word
+
+bitloop:
+    out pins, 1           ; shift out 1 bit to DIN
+    nop side 1             ; BCLK high
+    nop side 0             ; BCLK low
+    jmp x-- bitloop        ; repeat for 32 bits
